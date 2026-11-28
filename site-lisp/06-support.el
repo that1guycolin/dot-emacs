@@ -487,39 +487,59 @@ On directories, toggle subtree. On files, use Dirvish file outline viewer."
 
 (use-package ellama
   :defer t
+  :preface
+  (defun that1guycolin/ellama-api-key (host)
+    "Return the API key for HOST."
+    (auth-source-pick-first-password :host host))
+  
   :bind ("C-c a" . ellama)
-  :functions (make-llm-openai-compatible make-llm-ollama)
+  :hook (org-ctrl-c-ctrl-c-hook . ellama-chat-send-last-message)
+  :functions (ellama-context-mode-line-global-mode
+              ellama-session-mode-line-global-mode make-llm-gpt4all
+              make-llm-ollama make-llm-openai-compatible make-llm-openrouter)
   :init
   (require 'llm-ollama)
+  (require 'llm-gpt4all)
   (require 'llm-openai)
   (setopt
+   llm-warn-on-nonfree nil
    ellama-auto-scroll t
-   ellama-providers `(("local" . ,(make-llm-ollama
-                                   :chat-model "qwen3.5-4b"
-                                   :embedding-model "nomic-embed-text"
-                                   :default-chat-non-standard-params
-                                   '(("num_ctx 8192"))))
-                      ("local-llama" . ,(make-llm-ollama
-                                         :chat-model "llama3.1:8b"
-                                         :embedding-model "nomic-embed-text"
-                                         :default-chat-non-standard-params
-                                         '(("num_ctx 8192"))))
-                      ("local-code" . ,(make-llm-ollama
-                                        :chat-model "qwen2.5-coder:7b"
-                                        :embedding-model "nomic-embed-text"
-                                        :default-chat-non-standard-params
-                                        '(("num_ctx 8192"))))
-                      ("openrouter" . ,(make-llm-openai-compatible
-                                        :key
-                                        :url "https://openrouter.ai/api/v1/"
-                                        :chat-model "openrouter/free"))
-                      ("huggingface" . ,(make-llm-openai-compatible
-                                         :key
-                                         :url "https://router.huggingface.co/v1/"
-                                         :chat-model "moonshotai/Kimi-K2.5:cheapest")))
+   ellama-providers
+   `(("ollama-general"  . ,(make-llm-ollama
+                            :chat-model "qwen3.5:4b"
+                            :embedding-model "nomic-embed-text"
+                            :default-chat-non-standard-params
+                            '(("num_ctx 8192"))))
+     ("ollama-llama"    . ,(make-llm-ollama
+                            :chat-model "llama3.1:8b"
+                            :embedding-model "nomic-embed-text"
+                            :default-chat-non-standard-params
+                            '(("num_ctx 8192"))))
+     ("ollama-code"     . ,(make-llm-ollama
+                            :chat-model "qwen2.5-coder:7b"
+                            :embedding-model "nomic-embed-text"
+                            :default-chat-non-standard-params
+                            '(("num_ctx 8192"))))
+     ("gpt4all-llama"   . ,(make-llm-gpt4all
+                            :chat-model "Llama 3 8b Instruct"
+                            :default-chat-non-standard-params
+                            '(("num_ctx 8192"))))
+     ("gpt4all-code"    . ,(make-llm-gpt4all
+                            :chat-model "Reasoner v1"
+                            :default-chat-non-standard-params
+                            '(("num_ctx 8192"))))
+     ("openrouter"      . ,(make-llm-openrouter
+                            :key (that1guycolin/ellama-api-key "openrouter.ai")
+                            :chat-model "openrouter:free"))
+     ("huggingface"     . ,(make-llm-openai-compatible
+                            :key (that1guycolin/ellama-api-key "huggingface.co")
+                            :url "https://router.huggingface.co/v1/"
+                            :chat-model "moonshotai/Kimi-K2.5:cheapest")))
    ellama-provider (cdr (assoc "local" ellama-providers))
-   ellama-coding-provider (cdr (assoc "local-code" ellama-providers))))
-
+   ellama-coding-provider (cdr (assoc "local-code" ellama-providers)))
+  :config
+  (ellama-context-mode-line-global-mode +1)
+  (ellama-session-mode-line-global-mode +1))
 
 
 ;;; Media player (mpv):
