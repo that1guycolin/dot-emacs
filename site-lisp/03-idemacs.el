@@ -612,7 +612,7 @@ at localhost:4005. Otherwise, start sly normally."
       ("i" "Inspect" sly-inspect)
       ("a" "Match Symbol" sly-apropos)
       ("w" "Describe Symbol" sly-describe-symbol)]])
-  (keymap-global-set "C-c s" 'that1guycolin/sly-dispatch))
+  (keymap-global-set "C-c l" 'that1guycolin/sly-dispatch))
 
 (use-package sly-quicklisp
   :after (sly)
