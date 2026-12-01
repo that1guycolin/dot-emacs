@@ -242,7 +242,35 @@
           (delete-process probe)
           t)
       (file-error nil)))
-  :bind (:map ctl-x-map ("e" . eglot)))
+
+  :config
+  (defhydra eglot-hydra
+    (ctl-x-map "e" :color blue)
+    "Common actions when running Eglot."
+    ("e" #'eglot "activate eglot" :column "server")
+    ("r" #'eglot-reconnect "reconnect" :column "server")
+    ("W" #'eglot-show-workspace-configuration "show config" :column "server")
+    ("c" #'eglot-describe-connection "local connection" :column "server")
+    ("C" #'eglot-list-connections "all connections" :column "server")
+    ("s" #'eglot-shutdown "shutdown" :column "server")
+    ("S" #'eglot-shutdown-all "shutdown all" :column "server")
+    ("a" #'eglot-code-actions "submenu" :column "actions")
+    ("x" #'eglot-code-action-extract "extract" :column "actions")
+    ("l" #'eglot-code-action-inline "inline" :column "actions")
+    ("o" #'eglot-code-action-organize-imports "organize imports"
+     :column "actions")
+    ("k" #'eglot-code-action-quickfix "quickfix" :column "actions")
+    ("w" #'eglot-code-action-rewrite "rewrite" :column "actions")
+    ("f" #'eglot-format "format" :column "actions")
+    ("y" #'consult-eglot-symbols "symbols" :column "edit")
+    ("d" #'eglot-find-declaration "find declaration" :column "edit")
+    ("i" #'eglot-find-implementation "find implementation" :column "edit")
+    ("t" #'eglot-find-typeDefinition "find typeDef" :column "edit")
+    ("n" #'eglot-rename "rename symbol" :column "edit")
+    ("m" #'eglot-manual "manual" :column "edit")
+    ("X" #'eglot-clear-status "clear status" :column "edit")
+    ("q" nil "quit" :column "edit"))
+  (keymap-set ctl-x-map "e" #'eglot-hydra/body))
 
 (use-package consult-eglot
   :after (consult eglot)
@@ -252,12 +280,12 @@
 (use-package consult-eglot-embark
   :after (consult-eglot embark)
   :defer t
-  :hook (eglot-connect . consult-eglot-embark-mode))
+  :hook (eglot-managed-mode . consult-eglot-embark-mode))
 
 (use-package flycheck-eglot
   :after (eglot)
   :defer t
-  :hook (eglot-connect . flycheck-eglot-mode))
+  :hook (eglot-managed-mode . flycheck-eglot-mode))
 
 (use-package lsp-snippet
   :ensure (lsp-snippet
@@ -274,7 +302,7 @@
 (use-package eglot-tempel
   :after (eglot tempel)
   :defer t
-  :hook (eglot-connect . eglot-tempel-mode))
+  :hook (eglot-managed-mode . eglot-tempel-mode))
 
 
 ;;; Code Folding:
