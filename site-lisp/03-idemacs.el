@@ -243,34 +243,35 @@
           t)
       (file-error nil)))
 
-  :config
-  (defhydra eglot-hydra
-    (ctl-x-map "e" :color blue)
-    "Common actions when running Eglot."
-    ("e" #'eglot "activate eglot" :column "server")
-    ("r" #'eglot-reconnect "reconnect" :column "server")
-    ("W" #'eglot-show-workspace-configuration "show config" :column "server")
-    ("c" #'eglot-describe-connection "local connection" :column "server")
-    ("C" #'eglot-list-connections "all connections" :column "server")
-    ("s" #'eglot-shutdown "shutdown" :column "server")
-    ("S" #'eglot-shutdown-all "shutdown all" :column "server")
-    ("a" #'eglot-code-actions "submenu" :column "actions")
-    ("x" #'eglot-code-action-extract "extract" :column "actions")
-    ("l" #'eglot-code-action-inline "inline" :column "actions")
-    ("o" #'eglot-code-action-organize-imports "organize imports"
-     :column "actions")
-    ("k" #'eglot-code-action-quickfix "quickfix" :column "actions")
-    ("w" #'eglot-code-action-rewrite "rewrite" :column "actions")
-    ("f" #'eglot-format "format" :column "actions")
-    ("y" #'consult-eglot-symbols "symbols" :column "edit")
-    ("d" #'eglot-find-declaration "find declaration" :column "edit")
-    ("i" #'eglot-find-implementation "find implementation" :column "edit")
-    ("t" #'eglot-find-typeDefinition "find typeDef" :column "edit")
-    ("n" #'eglot-rename "rename symbol" :column "edit")
-    ("m" #'eglot-manual "manual" :column "edit")
-    ("X" #'eglot-clear-status "clear status" :column "edit")
-    ("q" nil "quit" :column "edit"))
-  (keymap-set ctl-x-map "e" #'eglot-hydra/body))
+  :init
+  (with-eval-after-load 'hydra
+    (defhydra eglot-hydra
+      (ctl-x-map "e" :color blue)
+      "Common actions when running Eglot."
+      ("e" #'eglot "activate eglot" :column "server")
+      ("r" #'eglot-reconnect "reconnect" :column "server")
+      ("W" #'eglot-show-workspace-configuration "show config" :column "server")
+      ("c" #'eglot-describe-connection "local connection" :column "server")
+      ("C" #'eglot-list-connections "all connections" :column "server")
+      ("s" #'eglot-shutdown "shutdown" :column "server")
+      ("S" #'eglot-shutdown-all "shutdown all" :column "server")
+      ("a" #'eglot-code-actions "submenu" :column "actions")
+      ("x" #'eglot-code-action-extract "extract" :column "actions")
+      ("l" #'eglot-code-action-inline "inline" :column "actions")
+      ("o" #'eglot-code-action-organize-imports "organize imports"
+       :column "actions")
+      ("k" #'eglot-code-action-quickfix "quickfix" :column "actions")
+      ("w" #'eglot-code-action-rewrite "rewrite" :column "actions")
+      ("f" #'eglot-format "format" :column "actions")
+      ("y" #'consult-eglot-symbols "symbols" :column "edit")
+      ("d" #'eglot-find-declaration "find declaration" :column "edit")
+      ("i" #'eglot-find-implementation "find implementation" :column "edit")
+      ("t" #'eglot-find-typeDefinition "find typeDef" :column "edit")
+      ("n" #'eglot-rename "rename symbol" :column "edit")
+      ("m" #'eglot-manual "manual" :column "edit")
+      ("X" #'eglot-clear-status "clear status" :column "edit")
+      ("q" nil "quit" :column "edit"))
+    (keymap-set ctl-x-map "e" #'eglot-hydra/body)))
 
 (use-package consult-eglot
   :after (consult eglot)
