@@ -172,7 +172,7 @@
               flycheck-error-new-at flycheck-parse-json flycheck-select-checker)
   :custom
   (flycheck-disabled-checkers
-   '(emacs-lisp-elsa rpm-rpmlint yaml-jsyaml yaml-ruby))
+   '(emacs-lisp-elsa racket rpm-rpmlint yaml-jsyaml yaml-ruby))
   (flycheck-emacs-lisp-load-path 'inherit)
   (flycheck-shellcheck-infer-shell t)
   (flycheck-sh-bash-executable "/usr/bin/bash")
@@ -459,7 +459,7 @@
          (scheme-mode . kirigami-mode)
          (scheme-mode . that1guycolin/setup-untabify-save)
          (scheme-mode . (lambda () (setq-local fill-column 80))))
-  :mode "\\.scm\\'"
+  :mode ("\\.scm\\'" . scheme-mode)
   :config (with-eval-after-load 'eglot
             (add-to-list 'eglot-server-programs
                          '((scheme-mode) . ("guile-lsp-server")))))
@@ -491,8 +491,9 @@
   :config (flycheck-eask-setup))
 
 (use-package flycheck-guile
-  :after (flycheck (:any scheme geiser))
-  :demand t)
+  :demand t
+  :hook ((geiser-mode scheme-mode) . (lambda ()
+                                       (flycheck-select-checker 'guile)) ))
 
 (use-package flycheck-package
   :after (flycheck elisp-mode)
@@ -527,7 +528,7 @@
 (use-package geiser-guile
   :after (geiser)
   :demand t
-  :bind ("C-c C-s" . geiser-guile-switch))
+  :bind ("C-c C-M-s" . geiser-guile-switch))
 
 (use-package ielm
   :ensure nil
