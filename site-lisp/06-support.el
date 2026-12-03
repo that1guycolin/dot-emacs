@@ -522,12 +522,10 @@ On directories, toggle subtree. On files, use Dirvish file outline viewer."
                             '(("num_ctx 8192"))))
      ("gpt4all-llama"   . ,(make-llm-gpt4all
                             :chat-model "Llama 3 8b Instruct"
-                            :default-chat-non-standard-params
-                            '(("num_ctx 8192"))))
+                            :port 4891))
      ("gpt4all-code"    . ,(make-llm-gpt4all
                             :chat-model "Reasoner v1"
-                            :default-chat-non-standard-params
-                            '(("num_ctx 8192"))))
+                            :port 4891))
      ("openrouter"      . ,(make-llm-openrouter
                             :key (that1guycolin/ellama-api-key "openrouter.ai")
                             :chat-model "openrouter:free"))
