@@ -1,14 +1,10 @@
-;;; elpaca-pkg-update-script.el --- Updater script -*- lexical-binding: t -*-
+#!/usr/bin/env -S emacs --script
+;;; -*- lexical-binding: t -*-
 
-;;; Commentary:
-;; This file contains a script for automatically updating Emacs packages
-;; installed via the Elpaca package manager (see
-;; https://github.com/progfolio/elpaca.git). Run the script with
-;; src_shell{emacs -x update-packages.el}.
-
-;;; Code:
+;;; Boilerplate:
 
 (require 'cl-lib)
+(require 'seq)
 
 (declare-function elpaca--queued "elpaca")
 (declare-function elpaca-fetch   "elpaca")
@@ -20,18 +16,25 @@
 (defvar elpaca-menu-org-make-manual)
 (defvar elpaca-builds-directory)
 
-;;; Variable definitions
+;;; Variables & Functions
 
-(defvar potential-init-files '("~/.config/emacs/init.el"
-                               "~/.emacs.d/init.el"
-                               "~/.emacs")
-  "List of possible locations for a user's init file.")
+(defgroup elpaca-pkg-update nil
+  "Variables and functions for updating packages installed via Elpaca."
+  :prefix "elpaca-pkg-update-"
+  :group 'elpaca)
 
-(defvar elpaca-pkg-update--after-ghostel nil
-  "Function to run when ghostel finishes compiling.")
+(defcustom elpaca-pkg-update-post-install-functions
+  '((ghostel   . ghostel-module-compile)
+    (pdf-tools . pdf-tools-install))
+  "Alist mapping packages with functions to run after package is reinstalled."
+  :group 'elpaca-pkg-update
+  :type '(repeat (cons symbol function)))
 
-
-;;; Function Definitions
+(defcustom elpaca-pkg-update-possible-init-files
+  '("~/.config/emacs/init.el" "~/.emacs.d/init.el" "~/.emacs")
+  "Possible locations for `init.el'."
+  :group 'elpaca-pkg-update
+  :type '(repeat (path)))
 
 (defun elpaca-pkg-update-script-message (format-string &rest args)
   "Print a message (FORMAT-STRING) to the terminal.
@@ -49,56 +52,31 @@ function `message'; for example, to insert the value of a variable, include
   (elpaca-rebuild pkg)
   (elpaca-pkg-update-script-message "Updated %s" pkg))
 
-;; (defun elpaca-pkg-update--compilation-finished (buffer _status)
-;;   "Continue after Ghostel's compilation in BUFFER finishes."
-;;   (when (and (buffer-live-p buffer)
-;;              (with-current-buffer buffer
-;;                (derived-mode-p 'ghostel-module-compilation-mode)))
-;;     (remove-hook 'compilation-finish-functions
-;;                  #'elpaca-pkg-update--compilation-finished)
-;;     (when elpaca-pkg-update--after-ghostel
-;;       (run-at-time 0 nil elpaca-pkg-update--after-ghostel))))
-
-;; (defun elpaca-pkg-update--rebuild-ghostel (&optional continuation)
-;;   "Rebuild the ghostel module, then run CONTINUATION if provided."
-;;   (add-to-list 'load-path
-;;                (expand-file-name "ghostel" elpaca-builds-directory))
-;;   (require 'ghostel)
-;;   (with-eval-after-load 'ghostel
-;;     (when continuation
-;;       (setq elpaca-pkg-update--after-ghostel continuation)
-;;       (add-hook 'compilation-finish-functions
-;;                 #'elpaca-pkg-update--compilation-finished))
-;;     (ghostel-module-compile)
-;;     (elpaca-pkg-update-script-message "Started ghostel-module compilation")))
-
-;; (defun elpaca-pkg-update--rebuild-epdfinfo ()
-;;   "Rebuild the epdfinfo program."
-;;   (add-to-list 'load-path
-;;                (expand-file-name "pdf-tools" elpaca-builds-directory))
-;;   (require 'pdf-tools)
-;;   (pdf-tools-install)
-;;   (elpaca-pkg-update-script-message "Rebuilt epdfinfo program"))
-
 ;;; Load config
 
-(when (car command-line-args-left)
-  (setf potential-init-files
-        (append (car command-line-args-left) potential-init-files)))
+(when-let* ((arg (car command-line-args-left)))
+  (setq elpaca-pkg-update-possible-init-files
+        (append `(,arg) elpaca-pkg-update-possible-init-files)))
 
-(when-let* ((initf (seq-find #'file-exists-p potential-init-files)))
-  (if initf
-      (elpaca-pkg-update-script-message "Found init file at %s" initf)
-    (user-error "Unable to locate init file"))
-  (let* ((init-dir (file-name-parent-directory initf))
-         (ear-init (concat init-dir "early-init.el")))
-    (when (file-exists-p ear-init)
-      (load-file ear-init)))
-  (add-to-list 'load-path user-lisp-directory)
-  (load-file initf))
+(when-let* ((initf (seq-some
+                    (lambda (file)
+                      (and (file-exists-p file) file))
+                    elpaca-pkg-update-possible-init-files)))
+  (let* ((base (file-name-directory initf))
+         (early (expand-file-name "early-init.el" base)))
+    (when (file-exists-p early)
+      (progn
+        (load early)
+        (elpaca-pkg-update-script-message "Loaded file: %s" early))))
+  (progn
+    (load initf)
+    (elpaca-pkg-update-script-message "Loaded file: %s" initf)))
+
+
 
 
 ;;; Update Menus
+
 (unless (boundp 'elpaca-menu-functions)
   (user-error "Elpaca is not your package manager"))
 (elpaca-pkg-update-script-message "Updating elpaca menus...")
@@ -109,8 +87,18 @@ function `message'; for example, to insert the value of a variable, include
 
 (setq elpaca-menu-org-make-manual nil)
 (let ((packages (sort (cl-delete-duplicates
-                       (mapcar #'car (elpaca--queued))) #'string<)))
-  (mapc #'elpaca-pkg-update--update-pkg packages))
+                       (mapcar #'car (elpaca--queued)))
+                      #'string<)))
+  (mapc #'elpaca-pkg-update--update-pkg packages)
+  (dolist (pkg (mapcar #'car elpaca-pkg-update-post-install-functions))
+    (when (memq pkg packages)
+      (let* ((post-func
+              (cdr (assoc pkg
+                          elpaca-pkg-update-post-install-functions)))
+             (cmd (format "emacs --eval (progn (require %s) (%s))"
+                          pkg post-func)))
+        (shell-command cmd)))))
+
 ;; (cond
 ;;  ((and (memq 'pdf-tools packages)
 ;;        (memq 'ghostel packages))
@@ -121,6 +109,3 @@ function `message'; for example, to insert the value of a variable, include
 ;;  ((memq 'pdf-tools packages)
 ;;   (elpaca-pkg-update--rebuild-epdfinfo)))
 
-
-(provide 'elpaca-pkg-update-script)
-;;; elpaca-pkg-update-script.el ends here
