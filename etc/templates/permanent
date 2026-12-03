@@ -60,24 +60,31 @@ pkgbuild-mode
 (templ "# Maintainer: Colin Loeffler <colin-l@that1archlinux" n
        "pkgname=" (p "pkgname" pkg) "-custom" n "_pkgname=${pkgname%-custom}" n
        "pkgver=0" n "pkgrel=1" n "pkgdesc=\"" (p "description") "\"" n
-       "arch=('x86_64')" n "url=\"" (p "url") "\"" n "license=('"
-       (p "GPL-3.0-only") "')" n "groups=('custom')" n  "depends=(" n>
-       (p "glibc") n> ")" n> "makedepends=(" n> (p "git") n> ")" n>
-       (p "checkdepends=()") n> "optdepends=(" n> (p "'pkg: reason'") n> ")" n>
-       "provides=(\"${_pkgname}-${pkgver}\")" n> "conflicts=(" pkg "-bin)" n>
-       (p "replaces=(" pkg ")") n> (p "options=(!debug !emptydirs lto strip)") n
+       "arch=('x86_64')" n "url=\"" (p "url") "\"" n
+       "license=('" (p "GPL-3.0-only") "')" n "groups=('custom')" n
+       "depends=(" n> (p "glibc") n> ")" n>
+       "makedepends=(" n> (p "git") n> ")" n>
+       (p "checkdepends=()") n>
+       "optdepends=(" n> (p "'pkg: reason'") n> ")" n>
+       "provides=(\"${_pkgname}-${pkgver}\")" n>
+       "conflicts=(" pkg "-bin)" n>
+       "replaces=(" pkg ")" n>
+       (p "options=(!debug !emptydirs lto strip)") n
        "source=(\"${_pkgname}::git+https://github.com/" (p "author") "/"
-       (p "repo") ".git\"" n "sha256sums=('SKIP')" n "prepare() {" n>
-       "cd \"$_pkgname\"" n> (p "git submodule update --init --recursive") n "}" n n
-       "pkgver() {" n> "cd \"$_pkgname\"" n> "local version" n>        
+       (p "repo") ".git\")" n
+       "sha256sums=('SKIP')" n
+       "prepare() {" n> "cd \"$_pkgname\"" n>
+       (p "git submodule update --init --recursive") n "}" n n
+       "pkgver() {" n> "cd \"$_pkgname\"" n> "local version" n>
        "version=\"$(git describe --tags --abbrev=0 2>/dev/null)\" || version=0" n>
        "version=\"${version#v}\"" n> "version=\"${version//-/_}\"" n> n>
        "local commit_count" n> "commit_count=\"$(git rev-list --count HEAD)\"" n>
        "local commit" n> "commit=\"$(git rev-parse --short=7 HEAD)\"" n> n>
        "printf \"%s.r%s.g%s\\n\" \"$version\" \"$commit_count\" \"$commit\"" n
-       "}" n> n> "build() {" n> (p "cmake -B build -S \"$_pkgname\"") n> "}" n> n>
-       (p "check() {") n> (p "check") n (p "}") n> n> "package() {" n>
-       (p "DESTDIR=\"$pkgdir\"") n "}")
+       "}" n> n>
+       "build() {" n> (p "build-steps") n> "}" n> n>
+       (p "check() {") n> (p "check") n (p "}") n> n>
+       "package() {" n> (p "DESTDIR=\"$pkgdir\"") n "}")
 
 python-ts-mode
 (getat_mi "getattr(track, \"" (p "item") "\", " (p "fallback") ")")
