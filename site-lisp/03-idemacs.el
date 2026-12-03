@@ -618,42 +618,39 @@ localhost:4005. Otherwise, invoke command `sly'."
          (sly-mode . that1guycolin/sly-load-if-not-connected))
   :functions (sly
               sly-apropos sly-cd sly-connect sly-connected-p
-              sly-describe-symbol sly-inspect sly-mrepl sly-mrepl-new
-              sly-mrepl-set-directory sly-mrepl-sync)
-  :init (setq inferior-lisp-program "sbcl")
+              sly-describe-symbol sly-disconnect sly-disconnect-all
+              sly-inspect sly-mrepl sly-mrepl-new sly-mrepl-set-directory
+              sly-mrepl-sync)
+  :init
+  (setq inferior-lisp-program "sbcl")
+  (mapc (lambda (c)
+          (add-to-list 'sly-contribs c))
+        '(sly-fancy sly-mrepl sly-indentation sly-package-fu))
   :custom
   (sly-auto-start 'always)
   (sly-lisp-implementations
-   `((sbcl
-      ("lisp-repl-core-dumper"
-       "-s" "sb-bsd-sockets sb-posix sb-introspect sb-cltl2 asdf"
-       "-g" ,(format "--load %s" (expand-file-name"sly/slynk/slynk-loader.lisp"
-                                                  elpaca-sources-directory))
-       "sbcl"))))
+   `((sbcl ("lisp-repl-core-dumper" "sbcl"))))
   :config
-  (mapc (lambda (c) (add-to-list 'sly-contribs c))
-        '(sly-fancy sly-mrepl sly-indentation sly-package-fu))
+  (keymap-unset sly-editing-mode-map "M-p")
 
-  (defvar that1guycolin/sly-dispatch)
-  (transient-define-prefix that1guycolin/sly-dispatch ()
-    "Transient menu for functions related to `sly' & the `sly-mrepl'."
-    ["SLYvester the Cat's Common Lisp IDE"
-     ["Connection"
-      ("s" "Sly" that1guycolin/sly-autoconnect)
-      ("c" "Sly Connect" sly-connect)
-      ("d" "Sly Disconnect" sly-disconnect)
-      ("D" "Sly Disconnect (All)" sly-disconnect-all)]
-     ["REPL"
-      ("r" "Open" sly-mrepl)
-      ("m" "Set Directory" sly-mrepl-set-directory :transient t)
-      ("n" "New" sly-mrepl-new)
-      ("s" "Sync" sly-mrepl-sync :transient t)]
-     ["Utilities"
-      ("h" "Change Directory" sly-cd :transient t)
-      ("i" "Inspect" sly-inspect)
-      ("a" "Match Symbol" sly-apropos)
-      ("w" "Describe Symbol" sly-describe-symbol)]])
-  (keymap-global-set "C-c l" 'that1guycolin/sly-dispatch))
+  (with-eval-after-load 'hydra
+    (defhydra that1guycolin/slydra
+      (:color blue)
+      "Common functions for Sly."
+      ("s" that1guycolin/sly-autoconnect "Sly" :column "Connection")
+      ("c" sly-connect "Sly Connect" :column "Connection")
+      ("d" sly-disconnect "Sly Disconnect" :column "Connection")
+      ("D" sly-disconnect-all "Sly Disconnect (All)" :column "Connection")
+      ("r" sly-mrepl "Open" :column "REPL")
+      ("m" sly-mrepl-set-directory "Set Directory" :column "REPL" :exit nil)
+      ("n" sly-mrepl-new "New" :column "REPL")
+      ("s" sly-mrepl-sync "Sync" :column "REPL" :exit nil)
+      ("h" sly-cd "Change Directory" :column "Utilities" :exit nil)
+      ("i" sly-inspect "Inspect" :column "Utilities")
+      ("a" sly-apropos "Match Symbol" :column "Utilities")
+      ("w" sly-describe-symbol "Describe Symbol" :column "Utilities")
+      ("q" nil "quit" :column "Utilities"))
+    (keymap-global-set "C-c l" 'that1guycolin/slydra/body)))
 
 (use-package sly-quicklisp
   :after (sly)
@@ -661,7 +658,8 @@ localhost:4005. Otherwise, invoke command `sly'."
 
 (use-package sly-asdf
   :after (sly)
-  :demand t)
+  :demand t
+  :init (add-to-list 'sly-contribs 'sly-asdf 'append))
 
 
 ;;; Other Programming Languages:
@@ -1337,3 +1335,7 @@ If the current `buffer-file-name' is \\='compose.ya(m)l' or
 ;;; 03-idemacs.el ends here
 
                                         ; LocalWords:  luadoc
+
+;; Local Variables:
+;; byte-compile-warnings: (not docstrings-wide)
+;; End:
