@@ -284,9 +284,6 @@
 
 ;;; Treemacs:
 
-(use-package hydra
-  :demand t)
-
 (use-package treemacs
   :after (hydra)
   :defer t

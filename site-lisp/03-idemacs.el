@@ -34,10 +34,10 @@
 (declare-function embark-act "embark")
 (declare-function no-littering-expand-var-file-name "no-littering")
 (declare-function that1guycolin/emacs-run-for-type "init")
-(declare-function that1guycolin/eglot-remove-mode-servers "03-idemacs")
 (declare-function that1guycolin/flycheck-vale-setup "flycheck-custom-checkers")
 (declare-function that1guycolin/prepend-termux-prefix "init")
 (declare-function that1guycolin/setup-untabify-save "b-emacs")
+(defvar elpaca-sources-directory)
 (defvar minions-prominent-modes)
 (defvar that1guycolin/scripts-directory)
 
@@ -215,11 +215,12 @@
 
 ;;; Language-Server-Protocol (eglot):
 
+(use-package hydra
+  :demand t
+  :functions (defhydra))
+
 (use-package eglot
-  :ensure (eglot
-           :id eglot :repo "https://github.com/joaotavora/eglot.git"
-           :files (defaults (:exclude ".git" ".github" "gif-examples"))
-           :type git :protocol https :inherit t :depth treeless)
+  :ensure nil
   :demand t
   :preface
   (defun that1guycolin/eglot-remove-mode-servers (mode)
@@ -231,7 +232,7 @@
            eglot-server-programs)))
 
   (defun that1guycolin/eglot--port-available-p (port)
-    "Return nil if PORT is not free to bind on localhost."
+    "Return non-nil if PORT is free to bind on localhost."
     (condition-case nil
         (let ((probe (make-network-process
                       :name "eglot-port-probe"
@@ -242,36 +243,45 @@
           (delete-process probe)
           t)
       (file-error nil)))
-
-  :init
+  :bind (:map ctl-x-map ("e" . eglot))
+  :functions (eglot-clear-status
+              eglot-code-action-extract eglot-code-action-inline
+              eglot-code-action-organize-imports eglot-code-action-quickfix
+              eglot-code-action-rewrite eglot-code-actions
+              eglot-describe-connection eglot-find-declaration
+              eglot-find-implementation eglot-find-typeDefinition eglot-format
+              eglot-list-connections eglot-manual eglot-reconnect eglot-rename
+              eglot-show-workspace-configuration eglot-shutdown
+              eglot-shutdown-all)
+  :config
   (with-eval-after-load 'hydra
-    (defhydra eglot-hydra
+    (defhydra that1guycolin/eglot-hydra
       (ctl-x-map "e" :color blue)
       "Common actions when running Eglot."
-      ("e" #'eglot "activate eglot" :column "server")
-      ("r" #'eglot-reconnect "reconnect" :column "server")
-      ("W" #'eglot-show-workspace-configuration "show config" :column "server")
-      ("c" #'eglot-describe-connection "local connection" :column "server")
-      ("C" #'eglot-list-connections "all connections" :column "server")
-      ("s" #'eglot-shutdown "shutdown" :column "server")
-      ("S" #'eglot-shutdown-all "shutdown all" :column "server")
-      ("a" #'eglot-code-actions "submenu" :column "actions")
-      ("x" #'eglot-code-action-extract "extract" :column "actions")
-      ("l" #'eglot-code-action-inline "inline" :column "actions")
-      ("o" #'eglot-code-action-organize-imports "organize imports"
-       :column "actions")
-      ("k" #'eglot-code-action-quickfix "quickfix" :column "actions")
-      ("w" #'eglot-code-action-rewrite "rewrite" :column "actions")
-      ("f" #'eglot-format "format" :column "actions")
-      ("y" #'consult-eglot-symbols "symbols" :column "edit")
-      ("d" #'eglot-find-declaration "find declaration" :column "edit")
-      ("i" #'eglot-find-implementation "find implementation" :column "edit")
-      ("t" #'eglot-find-typeDefinition "find typeDef" :column "edit")
-      ("n" #'eglot-rename "rename symbol" :column "edit")
-      ("m" #'eglot-manual "manual" :column "edit")
-      ("X" #'eglot-clear-status "clear status" :column "edit")
-      ("q" nil "quit" :column "edit"))
-    (keymap-set ctl-x-map "e" #'eglot-hydra/body)))
+      ("e" eglot "activate eglot" :column "Server")
+      ("r" eglot-reconnect "reconnect" :column "Server")
+      ("W" eglot-show-workspace-configuration "show config" :column "Server")
+      ("c" eglot-describe-connection "local connection" :column "Server")
+      ("C" eglot-list-connections "all connections" :column "Server")
+      ("s" eglot-shutdown "shutdown" :column "Server")
+      ("S" eglot-shutdown-all "shutdown all" :column "Server")
+      ("a" eglot-code-actions "submenu" :column "Actions")
+      ("x" eglot-code-action-extract "extract" :column "Actions")
+      ("l" eglot-code-action-inline "inline" :column "Actions")
+      ("o" eglot-code-action-organize-imports "organize imports"
+       :column "Actions")
+      ("k" eglot-code-action-quickfix "quickfix" :column "Actions")
+      ("w" eglot-code-action-rewrite "rewrite" :column "Actions")
+      ("f" eglot-format "format" :column "Actions")
+      ("y" consult-eglot-symbols "symbols" :column "Edit")
+      ("d" eglot-find-declaration "find declaration" :column "Edit")
+      ("i" eglot-find-implementation "find implementation" :column "Edit")
+      ("t" eglot-find-typeDefinition "find typeDef" :column "Edit")
+      ("n" eglot-rename "rename symbol" :column "Edit")
+      ("m" eglot-manual "manual" :column "Edit")
+      ("X" eglot-clear-status "clear status" :column "Edit")
+      ("q" nil "quit" :column "Edit"))
+    (keymap-set ctl-x-map "e" 'that1guycolin/eglot-hydra/body)))
 
 (use-package consult-eglot
   :after (consult eglot)
