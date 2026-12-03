@@ -37,11 +37,15 @@
   :ensure nil
   :demand t
   :preface
-  (defvar that1guycolin/project--parent-directories '()
-    "List of parent directories which project repositories are stored under.")
+  (defcustom that1guycolin/project--parent-directories '()
+    "List of parent directories which project repositories are stored under."
+    :group 'that1guycolin
+    :type '(repeat (choice string symbol)))
 
-  (defvar that1guycolin/project--standalones '()
-    "List of directories containing non-grouped, individual project repos.")
+  (defcustom that1guycolin/project--standalones '()
+    "List of directories containing non-grouped, individual project repos."
+    :group 'that1guycolin
+    :type '(repeat (choice string symbol)))
 
   (defun that1guycolin/project--add-to-list (var dir-list)
     "Add existing dirs from DIR-LIST to VAR."
@@ -87,18 +91,17 @@
   :functions (project-remember-projects-under)
   :init
   (setq
-   project-list-file
-   (no-littering-expand-etc-file-name "project-list.eld")
+   project-list-file (no-littering-expand-etc-file-name "project-list.eld")
    project-list-exclude (mapcar #'regexp-quote
                                 (list (expand-file-name elpaca-directory)
-                                      "~/dotfiles/terminals/alacritty"
-                                      "~/projects/guix-base/source")))
+                                      "~/dotfiles/media/"
+                                      "~/dotfiles/terminals/"
+                                      "~/projects/guix-base/source/")))
   (that1guycolin/project--add-to-list
     'that1guycolin/project--parent-directories
-    (list that1guycolin/projects-directory
-          that1guycolin/scripts-directory "/var/pkgbuild/custom-pkgbuilds"))
+    `(,that1guycolin/projects-directory ,that1guycolin/scripts-directory))
   (that1guycolin/project--add-to-list 'that1guycolin/project--standalones
-    (list user-emacs-directory org-directory "~/dotfiles"))
+    `(,user-emacs-directory ,org-directory "~/dotfiles"))
   :custom (project-vc-ignores '("^node_modules$" "^\\.venv$" "^\\.uv$")))
 
 (use-package disproject
