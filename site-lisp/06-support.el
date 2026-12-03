@@ -498,8 +498,8 @@ On directories, toggle subtree. On files, use Dirvish file outline viewer."
               ellama-session-mode-line-global-mode make-llm-gpt4all
               make-llm-ollama make-llm-openai-compatible make-llm-openrouter)
   :init
-  (require 'llm-ollama)
   (require 'llm-gpt4all)
+  (require 'llm-ollama)
   (require 'llm-openai)
   (setopt
    llm-warn-on-nonfree nil

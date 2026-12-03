@@ -101,7 +101,7 @@ completed.")
       :kill-buffer t))
 
   (defconst that1guycolin/org-templates--media-download
-    '("m" "Media" entry (file "tasks-to-do/media-download.org")
+    '("v" "Media" entry (file "tasks-to-do/media-download.org")
       "* TAGGED Title: %^{Title}\n- URL: %^{URL}\n- Actors: %?\n- Studio: "
       :empty-lines 1
       :kill-buffer t))
