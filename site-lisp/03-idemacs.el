@@ -587,18 +587,19 @@
 (use-package sly
   :defer t
   :preface
+  (defun that1guycolin/sly-autoconnect ()
+    "Start sly based on `system-type'.
+
+In the Android GUI app, connect to a running slynk instance at
+localhost:4005. Otherwise, invoke command `sly'."
+    (interactive)
+    (that1guycolin/emacs-run-for-type
+     #'sly #'sly #'sly-connect :gui-args '("localhost" 4005)))
+
   (defun that1guycolin/sly-load-if-not-connected ()
     "Connect to sly, unless an active connection exists already."
     (unless (sly-connected-p)
       (save-excursion (that1guycolin/sly-autoconnect))))
-
-  (defun that1guycolin/sly-autoconnect ()
-    "Start sly based on system type.
-If running in the Android GUI app, connect to a running slynk instance
-at localhost:4005. Otherwise, start sly normally."
-    (interactive)
-    (that1guycolin/emacs-run-for-type
-     #'sly #'sly (lambda () (sly-connect "localhost" 4005))))
 
   :bind ("C-c l" . that1guycolin/sly-autoconnect)
   :hook ((lisp-ts-mode . sly-editing-mode)

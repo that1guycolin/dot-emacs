@@ -97,14 +97,17 @@
    (t
     (error "This configuration is not set up for %s" system-type))))
 
-(defun that1guycolin/emacs-run-for-type (desk tmux gui)
-  "Run the DESK, TMUX, OR GUI function based on the current `system-type'."
+(cl-defun that1guycolin/emacs-run-for-type
+    (desk tmux gui &key desk-args tmux-args gui-args)
+  "Run the DESK, TMUX, OR GUI function based on the current `system-type'.
+Optionally set arguments to the function(s) with keys DESK-ARGS,
+TMUX-ARGS, or GUI-ARGS."
   (cond
    ((and (eq system-type 'android)
          (string-match-p "^aarch64-unknown-linux-android[0-9]\\{2\\}\\'"
                          system-configuration)
          (functionp gui))
-    (funcall gui))
+    (funcall gui gui-args))
    ((and (eq system-type 'android)
          (string-match-p "^aarch64-unknown-linux-android[0-9]\\{2\\}\\'"
                          system-configuration))
@@ -113,14 +116,14 @@
       gui))
    ((and (eq system-type 'android)
          (functionp tmux))
-    (funcall tmux))
+    (funcall tmux tmux-args))
    ((eq system-type 'android)
     (progn
       (warn "Emacs-run-for-type: TMUX value - %s - is not a function" tmux)
       tmux))
    ((and (eq system-type 'gnu/linux)
          (functionp desk))
-    (funcall desk))
+    (funcall desk desk-args))
    ((eq system-type 'gnu/linux)
     (progn
       (warn "Emacs-run-for-type: DESK value - %s - is not a function" desk)
