@@ -4,7 +4,6 @@ backups/
 bookmarks
 .cache/
 *compose.yaml
-.cz.toml
 *.eask/
 eln-cache
 elpa/
@@ -13,7 +12,6 @@ emacs-mcp-stdio.sh
 etc/*
 !etc/tools
 !etc/templates
-.pre-commit-config.yaml
 savefold/
 TODO.org
 tramp*
