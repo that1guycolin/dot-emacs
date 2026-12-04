@@ -32,6 +32,7 @@
 (defvar elpaca-builds-directory (expand-file-name "builds" elpaca-directory))
 (defvar elpaca-sources-directory (expand-file-name "sources" elpaca-directory))
 
+(defvar elpaca-core-date)
 (defvar elpaca-installer-version 0.12)
 (defvar elpaca-menu-org-make-manual nil)
 (defvar elpaca-queue-limit)
@@ -41,8 +42,18 @@
 
 ;;; Elpaca:
 
+(defun that1guycolin/elpaca--manual-core-date ()
+  "Return the \\'last-modified' timestamp of the Emacs executable."
+  (list (string-to-number
+         (format-time-string "%Y%m%d"
+                             (file-attribute-modification-time
+                              (file-attributes
+                               (executable-find "emacs")))))))
+
 (if (eq system-type 'gnu/linux)
-    (setq elpaca-queue-limit 8)
+    (setq
+     elpaca-core-date (that1guycolin/elpaca--manual-core-date)
+     elpaca-queue-limit 8)
   (setq elpaca-queue-limit 4))
 
 ;; Modified from https://github/progfolio/elpaca/doc/installer.el
