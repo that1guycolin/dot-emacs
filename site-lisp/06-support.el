@@ -16,7 +16,7 @@
 
 ;;; Code:
 
-(require '04-project-vc)
+(require '03-idemacs)
 
 (declare-function Info-history-back "Info")
 (declare-function Info-history-forward "Info")
@@ -53,6 +53,7 @@
 (declare-function shr-previous-link "eww")
 
 (declare-function transient-define-prefix "transient")
+(declare-function with-editor-export-editor "with-editor")
 
 (defvar Info-mode-map)
 (defvar calc-alg-ent-map)

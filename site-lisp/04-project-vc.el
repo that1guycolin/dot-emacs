@@ -320,10 +320,11 @@ If it is not active, activate it."
     (when (eq 'visible (treemacs-current-visibility))
       (treemacs)))
 
-  :bind (("C-c C-t"     . treemacs)
-         :map treemacs-mode-map
-         ("t p"         . that1guycolin/treemacs-toggle-project-follow-mode)
-         ("<backspace>" . treemacs-root-up))
+  :bind ((:map ctl-x-map
+               ("C-t" . treemacs))
+         (:map treemacs-mode-map
+               ("t p" . that1guycolin/treemacs-toggle-project-follow-mode)
+               ("<backspace>" . treemacs-root-up)))
   :commands (treemacs-refresh)
   :functions (treemacs--select-workspace-by-name
               treemacs-get-local-window treemacs-git-commit-diff-mode
