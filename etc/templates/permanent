@@ -58,7 +58,7 @@ pkgbuild-mode
        "local commit" n> "commit=\"$(git rev-parse --short=7 HEAD)\"" n> n>
        "printf \"%s.r%s.g%s\\n\" \"$version\" \"$commit_count\" \"$commit\"" n "}")
 (templ "# Maintainer: Colin Loeffler <colin-l@that1archlinux" n
-       "pkgname=" (p "pkgname" pkg) "-custom" n "_pkgname=${pkgname%-custom}" n
+       "pkgname=" (p "pkgname" pkgname) "-custom" n "_pkgname=${pkgname%-custom}" n
        "pkgver=0" n "pkgrel=1" n "pkgdesc=\"" (p "description") "\"" n
        "arch=('x86_64')" n "url=\"" (p "url") "\"" n
        "license=('" (p "GPL-3.0-only") "')" n "groups=('custom')" n
@@ -67,8 +67,8 @@ pkgbuild-mode
        (p "checkdepends=()") n>
        "optdepends=(" n> (p "'pkg: reason'") n> ")" n>
        "provides=(\"${_pkgname}-${pkgver}\")" n>
-       "conflicts=(" pkg "-bin)" n>
-       "replaces=(" pkg ")" n>
+       "conflicts=(" pkgname "-bin)" n>
+       "replaces=(" pkgname ")" n>
        (p "options=(!debug !emptydirs lto strip)") n
        "source=(\"${_pkgname}::git+https://github.com/" (p "author") "/"
        (p "repo") ".git\")" n
