@@ -222,7 +222,7 @@
 
 (use-package eglot
   :ensure nil
-  :demand t
+  :defer t
   :preface
   (defun that1guycolin/eglot-remove-mode-servers (mode)
     "Remove servers for MODE from `eglot-server-programs'."
@@ -779,7 +779,7 @@ localhost:4005. Otherwise, invoke command `sly'."
   (with-eval-after-load 'eglot
     (that1guycolin/eglot-remove-mode-servers 'lua-mode)
     (add-to-list 'eglot-server-programs
-                 '((lua-mode lua-ts-mode) . ("emmylua_ls")))))
+                 '((lua-ts-mode) . ("emmylua_ls")))))
 
 
 ;; Markdown:
@@ -806,7 +806,7 @@ localhost:4005. Otherwise, invoke command `sly'."
   (with-eval-after-load 'eglot
     (that1guycolin/eglot-remove-mode-servers 'markdown-mode)
     (add-to-list 'eglot-server-programs
-                 '((markdown-mode markdown-ts-mode) . ("rumdl" "server")))))
+                 '(((markdown-mode) (markdown-ts-mode)) . ("rumdl" "server")))))
 
 (use-package grip-mode
   :defer t
@@ -1164,7 +1164,7 @@ Effectively disable max-line-length, and set indent to 2 spaces."
     (message "JSON formatter set to %s" fmtr))
   
   (defun that1guycolin/apheleia-toggle-json-formatter ()
-    "Switch aphelia formatter between jq & prettier in json-modes."
+    "Switch apheleia formatter between jq & prettier in json-modes."
     (interactive)
     (unless (memq major-mode '(json-ts-mode js-json-mode))
       (error "Buffer not in a json major-mode"))
@@ -1286,7 +1286,7 @@ If the current `buffer-file-name' is \\='compose.ya(m)l' or
     (message "Yaml formatter set to %s" fmtr))
 
   (defun that1guycolin/apheleia-toggle-yaml-formatter ()
-    "Switch aphelia formatter between yamlfmt & prettier in yaml modes."
+    "Switch apheleia formatter between yamlfmt & prettier in yaml modes."
     (interactive)
     (unless (eq major-mode 'yaml-ts-mode)
       (error "Buffer not in a Yaml major-mode"))
