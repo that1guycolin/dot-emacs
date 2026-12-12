@@ -176,6 +176,8 @@ via the function `that1guycolin/default-font-presets-set-size'."
   :functions (default-font-presets--ensure-once
               default-font-presets--switch-pre
               default-font-presets--index-update-on-switch)
+  :defines (default-font-presets-list
+            default-font-presets--index)
   :init (setq default-font-presets-list
               (that1guycolin/emacs-get-for-type
                '("0xProto Nerd Font Mono" "3270 Nerd Font Mono"
@@ -242,20 +244,18 @@ via the function `that1guycolin/default-font-presets-set-size'."
                  "SpaceMono Nerd Font Mono" "SpaceMono Nerd Font Propo"
                  "Symbols Nerd Font" "Symbols Nerd Font Mono")))
   :config
-  (let* ((font-bare "BlexMono Nerd Font Mono")
-         (size 11)
-         (font (format "%s-%i" font-bare size))
+  (let* ((font "BlexMono Nerd Font Mono")
          (content (list)))
     (unless (daemonp)
       (set-frame-font font nil t t))
-    (setq that1guycolin/default-font-presets--font-size size)
+    (setq that1guycolin/default-font-presets--font-size 10)
     (let ((index 0))
       (dolist (font-name default-font-presets-list)
         (push (cons font-name index) content)
         (incf index)))
     (let ((fixed-content (nreverse content)))
       (default-font-presets--switch-pre)
-      (setq default-font-presets--index (cdr (assoc font-bare fixed-content)))))
+      (setq default-font-presets--index (cdr (assoc font fixed-content)))))
   (when (daemonp)
     (add-hook 'after-make-frame-functions
               #'that1guycolin/default-font-presets--new-frame))
