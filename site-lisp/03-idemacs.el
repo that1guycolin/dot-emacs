@@ -91,6 +91,7 @@
      (powershell . ("https://github.com/airbus-cert/tree-sitter-powershell"))
      (python . ("https://github.com/tree-sitter/tree-sitter-python"))
      (rust . ("https://github.com/tree-sitter/tree-sitter-rust"))
+     (scheme . ("https://github.com/6cdh/tree-sitter-scheme"))
      (toml . ("https://github.com/ikatyang/tree-sitter-toml"))
      (tsx . ("https://github.com/tree-sitter/tree-sitter-typescript"
              "master" "tsx/src"))
@@ -460,23 +461,27 @@
          (sleep-for 1)
          (list "localhost" that1guycolin/eglot-lisp-alive-port))))))
 
-(use-package scheme
-  :ensure nil
+(use-package scheme-ts-mode
+  :ensure (scheme-ts-mode :host codeberg :repo "dieggsy/scheme-ts-mode")
   :defer t
-  :hook ((scheme-mode . apheleia-mode)
-         (scheme-mode . flycheck-mode)
-         (scheme-mode . outline-minor-mode)
-         (scheme-mode . kirigami-mode)
-         (scheme-mode . that1guycolin/setup-untabify-save)
-         (scheme-mode . (lambda () (setq-local fill-column 80))))
-  :mode ("\\.scm\\'" . scheme-mode)
-  :config (with-eval-after-load 'eglot
-            (add-to-list 'eglot-server-programs
-                         '((scheme-mode) . ("guile-lsp-server")))))
+  :hook ((scheme-ts-mode . apheleia-mode)
+         (scheme-ts-mode . flycheck-mode)
+         (scheme-ts-mode . outline-minor-mode)
+         (scheme-ts-mode . kirigami-mode)
+         (scheme-ts-mode . that1guycolin/setup-untabify-save)
+         (scheme-ts-mode . (lambda () (setq-local fill-column 80))))
+  :mode ("\\.scm\\'" . scheme-ts-mode)
+  :init (add-to-list 'major-mode-remap-alist '(scheme-mode . scheme-ts-mode))
+  :config
+  (with-eval-after-load 'eglot
+    (add-to-list 'eglot-server-programs
+                 '((scheme-ts-mode) . ("guile-lsp-server"))))
+  (with-eval-after-load 'apheleia
+    (setf (alist-get 'scheme-ts-mode apheleia-mode-alist) 'lisp-indent)))
 
 (use-package adjust-parens
   :defer t
-  :hook ((emacs-lisp-mode lisp-ts-mode scheme-mode) . adjust-parens-mode))
+  :hook ((emacs-lisp-mode lisp-ts-mode scheme-ts-mode) . adjust-parens-mode))
 
 (use-package eask-mode
   :defer t
@@ -502,8 +507,8 @@
 
 (use-package flycheck-guile
   :demand t
-  :hook ((geiser-mode scheme-mode) . (lambda ()
-                                       (flycheck-select-checker 'guile)) ))
+  :hook ((geiser-mode scheme-ts-mode) . (lambda ()
+                                          (flycheck-select-checker 'guile)) ))
 
 (use-package flycheck-package
   :after (flycheck elisp-mode)
@@ -530,7 +535,7 @@
 
 (use-package geiser
   :defer t
-  :hook ((scheme-mode . turn-on-geiser-mode)
+  :hook ((scheme-ts-mode . turn-on-geiser-mode)
          (geiser-repl-mode . (lambda () (setq-local fill-column 1000))))
   :defines (geiser-mode-map)
   :custom (geiser-repl-use-other-window t))
