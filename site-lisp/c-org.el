@@ -384,26 +384,21 @@ If they are currently hidden, make them visible. Thanks to Reddit user
       (message "Inline source block delimiters are now hidden")))
 
 
-;;; Keymap
-  
-  (defvar-keymap that1guycolin/org-functions-map
-    :doc "Useful functions inside and outside of Org-mode."
-    "o" #'org-mode
-    "a" #'org-agenda
-    "c" #'org-capture
-    "l" #'org-store-link)
-  (with-eval-after-load 'which-key
-    (which-key-add-keymap-based-replacements that1guycolin/org-functions-map
-      "o" "Org Mode"
-      "a" "Agenda"
-      "c" "Capture"
-      "l" "Store Link"))
-
-
 ;;; Misc. functions
+
+  (defun that1guycolin/org-from-md-region (start end)
+    "Convert region (from START to END) from markdown to org."
+    (interactive "r")
+    (shell-command-on-region start end
+                             "pandoc -f markdown -t org" t t))
+
+  (defun that1guycolin/org-from-md-buffer ()
+    "Convert buffer from markdown to org syntax."
+    (interactive)
+    (that1guycolin/org-from-md-region (point-min) (point-max)))
   
   (defun that1guycolin/org-convert-md-links ()
-    "Convert all md-style links in the current buffer to org-style."
+    "Convert all md-formatted links in the current buffer to org-style."
     (interactive)
     (unless (eq major-mode 'org-mode)
       (user-error "This buffer is not in org mode"))
@@ -416,11 +411,12 @@ If they are currently hidden, make them visible. Thanks to Reddit user
 ;;; Bind:
   
   :bind (:map org-mode-map
-              ("C-c l"   . org-toggle-link-display)
+              ("C-c l"   . org-insert-link)
+              ("C-c C-l"  . org-toggle-link-display)
               ("C-c C-h" . that1guycolin/org-id-all-headings)
               ("C-c C-q" . org-set-tags-command)
               ("C-c _"   . that1guycolin/org-inline-source-toggle-visibility))
-  :bind-keymap ("C-c o" . that1guycolin/org-functions-map)
+  :bind-keymap ("C-c o" .  that1guycolin/org-functions-map)
   :hook ((org-mode . flycheck-mode)
          (org-mode . (lambda ()
                        (flycheck-select-checker 'org-lint))))
@@ -435,9 +431,9 @@ If they are currently hidden, make them visible. Thanks to Reddit user
                              org-babel-lisp-eval-fn org-directory
                              org-mode-map)
 
-  
+
 ;;; Init/Custom:
-  
+
   :init (setq org-directory (expand-file-name "~/org"))
   :custom
   (org-agenda-files
@@ -489,8 +485,20 @@ If they are currently hidden, make them visible. Thanks to Reddit user
 
 
 ;;; Config:
-  
+
   :config
+  (defvar-keymap that1guycolin/org-functions-map
+    :doc "Useful functions inside and outside of Org-mode."
+    "o" #'org-mode
+    "a" #'org-agenda
+    "c" #'org-capture
+    "l" #'org-store-link)
+  (with-eval-after-load 'which-key
+    (which-key-add-keymap-based-replacements that1guycolin/org-functions-map
+      "o" "Org Mode"
+      "a" "Agenda"
+      "c" "Capture"
+      "l" "Store Link"))
   (require 'org-id)
   (require 'org-protocol)
   (require 'ox-texinfo)
@@ -519,7 +527,7 @@ If they are currently hidden, make them visible. Thanks to Reddit user
     (org-babel-do-load-languages
      'org-babel-load-languages
      org-babel-load-languages))
-  
+
   (with-eval-after-load 'ob-lisp
     (setq org-babel-lisp-eval-fn 'sly)))
 
