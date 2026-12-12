@@ -430,8 +430,7 @@
          (lisp-ts-mode . (lambda () (setq-local fill-column 80))))
   :interpreter "sbcl"
   :mode ("\\.lisp\\'" "\\.cl\\'" "\\.asd\\'")
-  :init
-  (add-to-list 'major-mode-remap-alist '(lisp-mode . lisp-ts-mode))
+  :init (add-to-list 'major-mode-remap-alist '(lisp-mode . lisp-ts-mode))
   :config
   (setf (alist-get 'lisp-ts-mode font-lock-ignore)
         lisp-ts-mode-font-lock-ignore-keywords)
@@ -626,18 +625,15 @@ localhost:4005. Otherwise, invoke command `sly'."
               sly-describe-symbol sly-disconnect sly-disconnect-all
               sly-inspect sly-mrepl sly-mrepl-new sly-mrepl-set-directory
               sly-mrepl-sync)
-  :init
-  (setq inferior-lisp-program "sbcl")
-  (mapc (lambda (c)
-          (add-to-list 'sly-contribs c))
-        '(sly-fancy sly-mrepl sly-indentation sly-package-fu))
+  :init (setq inferior-lisp-program "sbcl")
   :custom
   (sly-auto-start 'always)
   (sly-lisp-implementations
-   `((sbcl ("lisp-repl-core-dumper" "sbcl"))))
+   '((sbcl "sbcl")))
   :config
   (keymap-unset sly-editing-mode-map "M-p")
-
+  (require 'sly-autoloads)
+  
   (with-eval-after-load 'hydra
     (defhydra that1guycolin/slydra
       (:color blue)
@@ -659,12 +655,14 @@ localhost:4005. Otherwise, invoke command `sly'."
 
 (use-package sly-quicklisp
   :after (sly)
-  :demand t)
+  :demand t
+  :config (require 'sly-quicklisp-autoloads))
 
 (use-package sly-asdf
   :after (sly)
   :demand t
-  :init (add-to-list 'sly-contribs 'sly-asdf 'append))
+  :config (add-to-list 'sly-contribs 'sly-asdf 'append))
+
 
 
 ;;; Other Programming Languages:
