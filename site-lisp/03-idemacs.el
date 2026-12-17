@@ -222,7 +222,7 @@
 
 (use-package eglot
   :ensure nil
-  :defer t
+  :demand t
   :preface
   (defun that1guycolin/eglot-remove-mode-servers (mode)
     "Remove servers for MODE from `eglot-server-programs'."
@@ -244,7 +244,6 @@
           (delete-process probe)
           t)
       (file-error nil)))
-  :bind (:map ctl-x-map ("e" . eglot))
   :functions (eglot-clear-status
               eglot-code-action-extract eglot-code-action-inline
               eglot-code-action-organize-imports eglot-code-action-quickfix
@@ -257,7 +256,7 @@
   :config
   (with-eval-after-load 'hydra
     (defhydra that1guycolin/eglot-hydra
-      (ctl-x-map "e" :color blue)
+      (:color blue)
       "Common actions when running Eglot."
       ("e" eglot "activate eglot" :column "Server")
       ("r" eglot-reconnect "reconnect" :column "Server")
@@ -284,6 +283,12 @@
       ("q" nil "quit" :column "Edit"))
     (keymap-set ctl-x-map "e" 'that1guycolin/eglot-hydra/body)))
 
+(use-package eglot-tempel
+  :demand t
+  :preface (eglot-tempel-mode)
+  :init (eglot-tempel-mode 1)
+  :functions (eglot-tempel-mode))
+
 (use-package consult-eglot
   :after (consult eglot)
   :demand t
@@ -295,7 +300,7 @@
   :hook (eglot-managed-mode . consult-eglot-embark-mode))
 
 (use-package flycheck-eglot
-  :after (eglot)
+  :after (eglot flycheck)
   :defer t
   :hook (eglot-managed-mode . flycheck-eglot-mode))
 
@@ -310,11 +315,6 @@
   :config
   (require 'lsp-snippet-tempel)
   (lsp-snippet-tempel-eglot-init))
-
-(use-package eglot-tempel
-  :after (eglot tempel)
-  :defer t
-  :hook (eglot-managed-mode . eglot-tempel-mode))
 
 
 ;;; Code Folding:
