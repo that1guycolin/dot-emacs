@@ -1079,12 +1079,6 @@ Effectively disable max-line-length, and set indent to 2 spaces."
     (add-to-list 'eglot-server-programs
                  '((cmake-ts-mode) . ("neocmakelsp" "stdio")))))
 
-(use-package cmake-font-lock
-  :defer t
-  :hook (cmake-ts-mode . cmake-font-lock-activate)
-  :defines (cmake-font-lock-modes)
-  :init (setq cmake-font-lock-modes nil))
-
 (use-package rtags
   :after (cmake-ts-mode)
   :demand t)
