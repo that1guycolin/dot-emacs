@@ -102,7 +102,16 @@ completed.")
 
   (defconst that1guycolin/org-templates--media-download
     '("v" "Media" entry (file "tasks-to-do/media-download.org")
-      "* TAGGED Title: %^{Title}\n- URL: %^{URL}\n- Actors: %?\n- Studio: "
+      "* TAGGED Title: %^{Title}
+#+begin_src lisp
+(#S(vd:remote-video-object
+  :status :todo
+  :method :
+  :url \"%^{URL}\"
+  :title \"%\\1\"
+  :performers \"%^{Performers}\"
+  :studio \"%^{Studio}\"))
+#+end_src"
       :empty-lines 1
       :kill-buffer t))
 
@@ -508,7 +517,7 @@ If they are currently hidden, make them visible. Thanks to Reddit user
   (keymap-set org-mode-map "C-c b" that1guycolin/org-insert-block-map)
   (let ((lang-mode-cells '(("bash"   . bash-ts) ("bash2" . bash-ts)
                            ("cmake"  . cmake-ts) ("json" . json-ts)
-                           ("kdl"    . kdl)       ("lua" . lua-ts)
+                           ("kdl"    . kdl) ("lisp" . lisp-ts) ("lua" . lua-ts)
                            ("python" . python-ts)  ("sh" . bash-ts)
                            ("toml"   . toml-ts)  ("yaml" . yaml-ts)
                            ("zsh"    . bash-ts))))
