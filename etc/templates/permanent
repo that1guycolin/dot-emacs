@@ -125,6 +125,7 @@ sh-mode
 	 "[ -d \"${SRC_BASE}/" (p "program" prog) "\" ] || {" n> 
 	 "cd \"$SRC_BASE\"" n> "git clone " (p "repo_url") n> "}" n "cd \"${SRC_BASE}/" prog "\"")
 (cmd-e "command -v " (p "cmd") " >/dev/null 2>&1")
+(cmk-enable "-DENABLE_" (p "ITEM") ":BOOL=ON")
 (env-chk "[ -" (p "dfe") " " (p "loc" loc) " ] && { " (p "var" var) "=" loc "; export " var "; }")
 (flag "-" (p "s") " | --" (p "long") ")" n>
       (p "FLAG") "=" (p "VALUE") n> "shift" (p "shiftn") n> ";;")
