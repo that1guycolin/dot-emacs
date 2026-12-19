@@ -288,21 +288,10 @@
 ;;; Treemacs:
 
 (use-package treemacs
+  :ensure (:wait t)
   :after (hydra)
-  :defer t
+  :demand t
   :preface
-  (defun that1guycolin/toggle-gitignored-wait-2 (&rest _args)
-    "Toggle `treemacs-hide-gitignored-files-mode' if treemacs window.
-Wait two seconds before activating the mode."
-    (pcase (treemacs-current-visibility)
-      ('visible
-       (run-at-time 2 nil
-                    (lambda () (treemacs-hide-gitignored-files-mode 1))))
-      ('exists
-       (run-at-time 2 nil
-                    (lambda () (treemacs-hide-gitignored-files-mode 1))))
-      ('none (ignore))))
-
   (defun that1guycolin/treemacs-toggle-project-follow-mode ()
     "If `treemacs-project-follow-mode' is active, deactivate it.
 If it is not active, activate it."
@@ -315,41 +304,6 @@ If it is not active, activate it."
         (treemacs-project-follow-mode 1)
         (message "Activated `treemacs-project-follow-mode'"))))
 
-  (defun that1guycolin/close-treemacs (&rest _args)
-    "If a treemacs window exists, close it."
-    (when (eq 'visible (treemacs-current-visibility))
-      (treemacs)))
-
-  :bind ((:map ctl-x-map
-               ("C-t" . treemacs))
-         (:map treemacs-mode-map
-               ("t p" . that1guycolin/treemacs-toggle-project-follow-mode)
-               ("<backspace>" . treemacs-root-up)))
-  :commands (treemacs-refresh)
-  :functions (treemacs--select-workspace-by-name
-              treemacs-get-local-window treemacs-git-commit-diff-mode
-              treemacs-git-mode treemacs-hide-gitignored-files-mode
-              treemacs-project-follow-mode treemacs-root-up
-              treemacs-select-window treemacs-switch-workspace)
-  :defines (treemacs-mode-map treemacs-project-follow-mode)
-  :custom
-  (treemacs-width 35)
-  (treemacs-is-never-other-window t)
-  :config
-  (treemacs-git-mode 'deferred)
-  (treemacs-git-commit-diff-mode 1)
-  (treemacs-project-follow-mode 1)
-  (advice-add #'treemacs :after #'that1guycolin/toggle-gitignored-wait-2)
-  (advice-add 'disproject-dispatch :before #'that1guycolin/close-treemacs))
-
-(use-package treemacs-nerd-icons
-  :after (nerd-icons treemacs)
-  :demand t
-  :functions (treemacs-nerd-icons-config)
-  :config (treemacs-nerd-icons-config))
-
-(use-package project-treemacs
-  :preface
   (defun that1guycolin/treemacs--workspace-entry (project)
     "Create a treemacs workspace entry for PROJECT."
     (let* ((p-location (car project))
@@ -365,11 +319,66 @@ If it is not active, activate it."
     (unless (string= (buffer-name) "*Edit Treemacs Workspaces*")
       (user-error "Only use when editing treemacs workspaces"))
     (mapc #'that1guycolin/treemacs--workspace-entry project--list))
+
+  (defun that1guycolin/close-treemacs (&rest _args)
+    "If a treemacs window exists, close it."
+    (when (eq 'visible (treemacs-current-visibility))
+      (treemacs)))
+
+  :bind ((:map ctl-x-map
+               ("C-t" . treemacs))
+         (:map treemacs-mode-map
+               ("t p" . that1guycolin/treemacs-toggle-project-follow-mode)
+               ("^" . treemacs-root-up)))
+  :functions (treemacs--select-workspace-by-name
+              treemacs-filewatch-mode treemacs-follow-mode
+              treemacs-fringe-indicator-mode treemacs-git-commit-diff-mode
+              treemacs-git-mode treemacs-hide-gitignored-files-mode
+              treemacs-project-follow-mode treemacs-set-scope-type
+              treemacs-start-on-boot)
+  :defines (treemacs-mode-map)
+  :init (treemacs-start-on-boot)
+  :custom
+  (treemacs-collapse-dirs 0)
+  (treemacs-eldoc-display 'detailed)
+  (treemacs-is-never-other-window t)
+  (treemacs-missing-project-action 'remove)
+  (treemacs-project-follow-into-home nil)
+  (treemacs-RET-actions-config
+   '((root-node-open    .       treemacs-toggle-node)
+     (root-node-closed  .       treemacs-toggle-node)
+     (dir-node-open     .       treemacs-visit-node-default)
+     (dir-node-closed   .       treemacs-visit-node-default)
+     (file-node-open    .       treemacs-visit-node-default)
+     (file-node-closed  .       treemacs-visit-node-default)
+     (tag-node-open     .       treemacs-toggle-node-prefer-tag-visit)
+     (tag-node-closed   .       treemacs-toggle-node-prefer-tag-visit)
+     (tag-node          .       treemacs-visit-node-default)))
+  (treemacs-show-hidden-files t)
+  (treemacs-silent-filewatch t)
+  (treemacs-silent-refresh t)
+  (treemacs-width 35)
+  :config
+  (treemacs-follow-mode 1)
+  (treemacs-filewatch-mode 1)
+  (treemacs-fringe-indicator-mode 'only-when-focused)
+  (treemacs-git-mode 'deferred)
+  (when treemacs-python-executable
+    (treemacs-git-commit-diff-mode 1))
+  (when (executable-find "git")
+    (if treemacs-python-executable
+        (treemacs-git-mode 'deferred)
+      (treemacs-git-mode 'simple)))
+  (treemacs-hide-gitignored-files-mode 1)
+  (advice-add 'disproject-dispatch :before #'that1guycolin/close-treemacs))
+
+(use-package treemacs-tab-bar
   :after (treemacs)
-  :hook (treemacs-mode . project-treemacs-mode))
+  :demand t
+  :config (treemacs-set-scope-type 'Tabs))
 
 (use-package treemacs-magit
-  :after (magit treemacs)
+  :after (:all magit treemacs)
   :demand t)
 
 

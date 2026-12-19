@@ -222,7 +222,7 @@
 
 (use-package eglot
   :ensure nil
-  :defer t
+  :demand t
   :preface
   (defun that1guycolin/eglot-remove-mode-servers (mode)
     "Remove servers for MODE from `eglot-server-programs'."
@@ -244,7 +244,6 @@
           (delete-process probe)
           t)
       (file-error nil)))
-  :bind (:map ctl-x-map ("e" . eglot))
   :functions (eglot-clear-status
               eglot-code-action-extract eglot-code-action-inline
               eglot-code-action-organize-imports eglot-code-action-quickfix
@@ -257,7 +256,7 @@
   :config
   (with-eval-after-load 'hydra
     (defhydra that1guycolin/eglot-hydra
-      (ctl-x-map "e" :color blue)
+      (:color blue)
       "Common actions when running Eglot."
       ("e" eglot "activate eglot" :column "Server")
       ("r" eglot-reconnect "reconnect" :column "Server")
@@ -284,6 +283,12 @@
       ("q" nil "quit" :column "Edit"))
     (keymap-set ctl-x-map "e" 'that1guycolin/eglot-hydra/body)))
 
+(use-package eglot-tempel
+  :demand t
+  :preface (eglot-tempel-mode)
+  :init (eglot-tempel-mode 1)
+  :functions (eglot-tempel-mode))
+
 (use-package consult-eglot
   :after (consult eglot)
   :demand t
@@ -295,7 +300,7 @@
   :hook (eglot-managed-mode . consult-eglot-embark-mode))
 
 (use-package flycheck-eglot
-  :after (eglot)
+  :after (eglot flycheck)
   :defer t
   :hook (eglot-managed-mode . flycheck-eglot-mode))
 
@@ -310,11 +315,6 @@
   :config
   (require 'lsp-snippet-tempel)
   (lsp-snippet-tempel-eglot-init))
-
-(use-package eglot-tempel
-  :after (eglot tempel)
-  :defer t
-  :hook (eglot-managed-mode . eglot-tempel-mode))
 
 
 ;;; Code Folding:
@@ -460,27 +460,28 @@
          (sleep-for 1)
          (list "localhost" that1guycolin/eglot-lisp-alive-port))))))
 
-(use-package scheme-ts-mode
-  :ensure (scheme-ts-mode :host codeberg :repo "dieggsy/scheme-ts-mode")
+(use-package scheme
+  ;; :ensure (scheme-ts-mode :host codeberg :repo "dieggsy/scheme-ts-mode")
+  :ensure nil
   :defer t
-  :hook ((scheme-ts-mode . apheleia-mode)
-         (scheme-ts-mode . flycheck-mode)
-         (scheme-ts-mode . outline-minor-mode)
-         (scheme-ts-mode . kirigami-mode)
-         (scheme-ts-mode . that1guycolin/setup-untabify-save)
-         (scheme-ts-mode . (lambda () (setq-local fill-column 80))))
-  :mode ("\\.scm\\'" . scheme-ts-mode)
-  :init (add-to-list 'major-mode-remap-alist '(scheme-mode . scheme-ts-mode))
+  :hook ((scheme-mode . apheleia-mode)
+         (scheme-mode . flycheck-mode)
+         (scheme-mode . outline-minor-mode)
+         (scheme-mode . kirigami-mode)
+         (scheme-mode . that1guycolin/setup-untabify-save)
+         (scheme-mode . (lambda () (setq-local fill-column 80))))
+  :mode ("\\.scm\\'" . scheme-mode)
+  ;; :init (add-to-list 'major-mode-remap-alist '(scheme-mode . scheme-ts-mode))
   :config
   (with-eval-after-load 'eglot
     (add-to-list 'eglot-server-programs
-                 '((scheme-ts-mode) . ("guile-lsp-server"))))
+                 '((scheme-mode) . ("guile-lsp-server"))))
   (with-eval-after-load 'apheleia
-    (setf (alist-get 'scheme-ts-mode apheleia-mode-alist) 'lisp-indent)))
+    (setf (alist-get 'scheme-mode apheleia-mode-alist) 'lisp-indent)))
 
 (use-package adjust-parens
   :defer t
-  :hook ((emacs-lisp-mode lisp-ts-mode scheme-ts-mode) . adjust-parens-mode))
+  :hook ((emacs-lisp-mode lisp-ts-mode scheme-mode) . adjust-parens-mode))
 
 (use-package eask-mode
   :defer t
@@ -506,8 +507,8 @@
 
 (use-package flycheck-guile
   :demand t
-  :hook ((geiser-mode scheme-ts-mode) . (lambda ()
-                                          (flycheck-select-checker 'guile)) ))
+  :hook ((geiser-mode scheme-mode) . (lambda ()
+                                       (flycheck-select-checker 'guile)) ))
 
 (use-package flycheck-package
   :after (flycheck elisp-mode)
@@ -534,7 +535,7 @@
 
 (use-package geiser
   :defer t
-  :hook ((scheme-ts-mode . turn-on-geiser-mode)
+  :hook ((scheme-mode . turn-on-geiser-mode)
          (geiser-repl-mode . (lambda () (setq-local fill-column 1000))))
   :defines (geiser-mode-map)
   :custom (geiser-repl-use-other-window t))
@@ -1077,12 +1078,6 @@ Effectively disable max-line-length, and set indent to 2 spaces."
     (that1guycolin/eglot-remove-mode-servers 'cmake-mode)
     (add-to-list 'eglot-server-programs
                  '((cmake-ts-mode) . ("neocmakelsp" "stdio")))))
-
-(use-package cmake-font-lock
-  :defer t
-  :hook (cmake-ts-mode . cmake-font-lock-activate)
-  :defines (cmake-font-lock-modes)
-  :init (setq cmake-font-lock-modes nil))
 
 (use-package rtags
   :after (cmake-ts-mode)

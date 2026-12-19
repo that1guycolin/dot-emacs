@@ -60,52 +60,6 @@ If not in a side window, jump to the first found side window."
        (t
         (select-window side-window)))))
 
-;;; eww + anubis
-  (defvar that1guycolin/eww-c-fb-domain nil
-    "The string to use if parsing the JSON for the domain value fails.")
-  
-  (defun that1guycolin/eww--store-cookie (cookie)
-    "Store COOKIE in the EWW `cookie-jar'."
-    (let* ((name (alist-get 'name cookie))
-           (val (alist-get 'value cookie))
-           (domain (or (alist-get 'domain cookie) that1guycolin/eww-c-fb-domain))
-           (path (or (alist-get 'path cookie) "/"))
-           (secure (not (eq (alist-get'secure cookie) :false)))
-           (expires-raw (alist-get 'expires cookie))
-           (expires (if expires-raw
-                        (cond
-                         ((numberp expires-raw)
-                          (format-time-string "%a, %d %b %Y %H:%M:%S GMT" (seconds-to-time expires-raw t)))
-                         ((and (stringp expires-raw)
-                               (not (string-empty-p expires-raw)))
-                          expires-raw)
-                         (t nil))
-                      nil)))
-      (when (and name val)
-        (url-cookie-store name val expires domain path secure))))
-  
-  (defun that1guycolin/eww-cookies-from-json (file)
-    "Import cookies and User-Agent from an \\='anubis-fetch' JSON FILE."
-    (interactive
-     (list (read-file-name
-            "Cookie JSON: "
-            (expand-file-name "anubis-fetch/cookies/"
-                              (or (getenv "XDG_CACHE_HOME") "~/.cache")))))
-    (let* ((data (with-temp-buffer
-                   (insert-file-contents file)
-                   (json-parse-buffer
-                    :object-type 'alist :array-type 'list)))
-           (ua (alist-get 'user_agent data))
-           (cookies (alist-get 'cookies data)))
-      (when (and ua (not(string-empty-p ua)))
-        (setq
-         url-user-agent ua
-         that1guycolin/eww-c-fb-domain (file-name-base file)))
-      (mapc #'that1guycolin/eww--store-cookie cookies)
-      (url-cookie-write-file)
-      (message "Imported %d cookie(s) & updated User-Agent from %s"
-               (length cookies) (file-name-nondirectory file))))
-
 
 ;;; misc.
 
@@ -128,6 +82,18 @@ With prefix argument, format the string \"DAY ## MON YYYY HH:MM:SS A/PM TZZ\"."
       (when (file-exists-p cache-file)
         (delete-directory cache-file t))))
 
+  (defun that1guycolin/chezmoi-ediff-merge (dest src target)
+    "Setup ediff for \\='chezmoi' to use as \"mergeTool\".
+
+By default, \\`chezmoi merge\\` passes the following three arguments to
+its merge tool: the DEST file (in \"$HOME\"), the SRC file (in
+\"${XDG_DATA_HOME}/chezmoi\"), and the TARGET file (temporary)."
+    (let ((done nil))
+      (add-hook 'ediff-quit-hook (lambda () (setq done t)) nil t)
+      (ediff-merge-files-with-ancestor dest target src nil src)
+      (while (not done)
+        (sit-for 0.1))))
+
 
 ;;; use-package
 
@@ -147,6 +113,7 @@ With prefix argument, format the string \"DAY ## MON YYYY HH:MM:SS A/PM TZZ\"."
          (ibuffer-mode . ibuffer-auto-mode))
   :init (add-to-list 'default-frame-alist '(fullscreen . maximized))
   :custom
+  (auth-sources '("secrets:Login" "~/.authinfo.gpg"))
   (auto-save-visited-interval 60)
   (enable-recursive-minibuffers t)
   (minibuffer-prompt-properties

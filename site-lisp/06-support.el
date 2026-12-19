@@ -529,13 +529,13 @@ On directories, toggle subtree. On files, use Dirvish file outline viewer."
                             :port 4891))
      ("openrouter"      . ,(make-llm-openrouter
                             :key (that1guycolin/ellama-api-key "openrouter.ai")
-                            :chat-model "openrouter:free"))
+                            :chat-model "openrouter/free"))
      ("huggingface"     . ,(make-llm-openai-compatible
                             :key (that1guycolin/ellama-api-key "huggingface.co")
                             :url "https://router.huggingface.co/v1/"
                             :chat-model "moonshotai/Kimi-K2.5:cheapest")))
-   ellama-provider (cdr (assoc "local" ellama-providers))
-   ellama-coding-provider (cdr (assoc "local-code" ellama-providers)))
+   ellama-provider (cdr (assoc "ollama-general" ellama-providers))
+   ellama-coding-provider (cdr (assoc "ollama-code" ellama-providers)))
   :config
   (ellama-context-mode-line-global-mode +1)
   (ellama-session-mode-line-global-mode +1))

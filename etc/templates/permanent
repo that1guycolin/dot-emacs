@@ -51,6 +51,16 @@ pkgbuild-mode
        "-DCMAKE_CXX_COMPILER:STRING='clang++' \\" n>
        "-DCMAKE_LINKER_TYPE:STRING='LLD' \\" n>
        "-DCMAKE_SKIP_RPATH:BOOL=YES")
+(cargo "prepare() {" n> "cd \"$_pkgname\"" n> "RUSTUP_TOOLCHAIN="
+       (p "stable" toolchain) n> "export RUSTUP_TOOLCHAIN" n>
+       "cargo fetch --locked --target host-tuple" n "}" n n
+       "build() {" n> "cd \"$_pkgname\"" n> "RUSTUP_TOOLCHAIN=" toolchain n>
+       "CARGO_TARGET_DIR=target" n> "export RUSTUP_TOOLCHAIN" n>
+       "export CARGO_TARGET_DIR" n>
+       "cargo build --frozen --release --all-features" n "}" n
+       "check() {" n> "cd \"$_pkgname\"" n> "RUSTUP_TOOLCHAIN=" toolchain n>
+       "export RUSTUP_TOOLCHAIN" n> "cargo test --frozen --all-features" n
+       "}")
 (pkgver "pkgver() {" n> "cd \"$_pkgname\"" n> "local version" n>        
        "version=\"$(git describe --tags --abbrev=0 2>/dev/null)\" || version=0" n>
        "version=\"${version#v}\"" n> "version=\"${version//-/_}\"" n> n>
