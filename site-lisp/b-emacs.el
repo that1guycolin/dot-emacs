@@ -113,7 +113,7 @@ its merge tool: the DEST file (in \"$HOME\"), the SRC file (in
          (ibuffer-mode . ibuffer-auto-mode))
   :init (add-to-list 'default-frame-alist '(fullscreen . maximized))
   :custom
-  (auth-sources '("secrets:Login" "~/.authinfo.gpg"))
+  (auth-source-pass-filename "~/.local/share/gopass/stores/root")
   (auto-save-visited-interval 60)
   (enable-recursive-minibuffers t)
   (minibuffer-prompt-properties
@@ -138,6 +138,7 @@ its merge tool: the DEST file (in \"$HOME\"), the SRC file (in
    (list (expand-file-name "early-init.el" user-emacs-directory)
          (expand-file-name "init.el" user-emacs-directory)))
   :config
+  (setopt auth-sources '("secrets:Login" password-store))
   (mapc (lambda (f) (add-to-list 'trusted-content f))
         (directory-files (expand-file-name "site-lisp" user-emacs-directory)
                          t "\\.el\\'"))
@@ -145,7 +146,6 @@ its merge tool: the DEST file (in \"$HOME\"), the SRC file (in
   (auto-save-visited-mode 1)
   (context-menu-mode 1)
   (which-key-mode 1))
-
 
 
 (provide 'b-emacs)

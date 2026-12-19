@@ -489,9 +489,9 @@ On directories, toggle subtree. On files, use Dirvish file outline viewer."
 (use-package ellama
   :defer t
   :preface
-  (defun that1guycolin/ellama-api-key (host)
-    "Return the API key for HOST."
-    (auth-source-pick-first-password :host host))
+  (defun that1guycolin/ellama-api-key (provider)
+    "Return the API key for PROVIDER."
+    (secrets-get-secret "Default" provider))
   
   :bind ("C-c a" . ellama)
   :hook (org-ctrl-c-ctrl-c-hook . ellama-chat-send-last-message)
